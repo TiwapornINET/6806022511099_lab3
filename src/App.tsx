@@ -31,7 +31,9 @@ import {
   borrowItem,
   returnItem,
   removeItem,
+  addItem,
 } from "./domain/borrowRules";
+import { AddForm } from "./components/AddForm";
 
 
 // ผู้ยืมของแอปนี้ ลบ // ข้างหน้าเมื่อเริ่ม CP2
@@ -40,18 +42,53 @@ const USER_ID = "ก้อง";
 
 export default function App() {
   const [items, setItems] = useState<Equipment[]>(loadItems);
+  const [message, setMessage] = useState("");
+
+  function handleAdd(name: string): boolean {
+    try {
+      const next = addItem(items, name);
+
+      setItems(next);
+      saveItems(next);
+      setMessage("");
+
+      return true;
+    } catch (err) {
+      setMessage(
+        err instanceof Error ? err.message : "ผิดพลาด"
+      );
+
+      return false;
+    }
+  }
   
   function handleBorrow(id: number) {
-    const next = borrowItem(items, id, USER_ID);
-    setItems(next);
-    saveItems(next);
+    try {
+      const next = borrowItem(items, id, USER_ID);
+
+      setItems(next);
+      saveItems(next);
+      setMessage("");
+    } catch (err) {
+      setMessage(
+        err instanceof Error ? err.message : "ผิดพลาด"
+      );
+    }
   }
 
   
   function handleReturn(id: number) {
-    const next = returnItem(items, id);
-    setItems(next);
-    saveItems(next);
+    try {
+      const next = returnItem(items, id);
+
+      setItems(next);
+      saveItems(next);
+      setMessage("");
+    } catch (err) {
+      setMessage(
+        err instanceof Error ? err.message : "ผิดพลาด"
+      );
+    }
   }
 
   
@@ -66,6 +103,8 @@ export default function App() {
   return (
     <main>
       <h1>ระบบยืม-คืนอุปกรณ์</h1>
+      <AddForm onAdd={handleAdd} />
+      {message && <p role="alert">{message}</p>}
       <p>มีอุปกรณ์ {items.length} รายการ · ว่าง {availableItem}</p>
       <EquipmentList items={items} onBorrow={handleBorrow} onReturn={handleReturn} onRemove={handleRemove} />
     </main>
