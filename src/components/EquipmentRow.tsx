@@ -10,6 +10,27 @@
 //   - รับ onBorrow, onReturn, onRemove ชนิด (id: number) => void
 //   - ปุ่มเรียกฟังก์ชันที่รับมา เช่น onClick={() => onBorrow(item.id)}
 
-export function EquipmentRow() {
-  return <li>ยังไม่ได้เขียน (CP1)</li>;
+import type { Equipment } from "../types";
+import "./EquipmentRow.css"
+
+
+interface RowProps {
+  item: Equipment
+}
+
+
+export function EquipmentRow({ item }: RowProps) {
+  const free = item.status === "available";
+  return <li className={free ? "row free" : "row busy"}>
+    {item.name}
+    {free
+      ? <small> · ว่าง</small>
+      : <small> · {item.borrowedBy}ยืม</small>
+    }
+    {" "}
+    {free
+      ? <button>ยืม </button>
+      : <button>คืน</button>}{" "}
+    <button>ลบ</button>
+  </li>;
 }
