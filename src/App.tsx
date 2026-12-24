@@ -22,6 +22,7 @@
 //      แล้วแสดงฟอร์มด้วย {open && <AddForm ... />}
 //   3. หลังเรียนช่วง F: ย้าย useEffect จากข้อ 1 ไปไว้ที่ src/hooks/useDocumentTitle.ts
 
+import { useDocumentTitle } from "./hooks/useDocumentTitle";
 import { useState } from "react";
 import type { Equipment } from "./types";
 import { EquipmentList } from "./components/EquipmentList";
@@ -43,6 +44,7 @@ const USER_ID = "ก้อง";
 export default function App() {
   const [items, setItems] = useState<Equipment[]>(loadItems);
   const [message, setMessage] = useState("");
+  const [open, setOpen] = useState(true);
 
   function handleAdd(name: string): boolean {
     try {
@@ -99,11 +101,15 @@ export default function App() {
   }
 
   const availableItem = listAvailable(items).length;
+  useDocumentTitle(`ว่าง ${availableItem} ชิ้น`);
 
   return (
     <main>
       <h1>ระบบยืม-คืนอุปกรณ์</h1>
-      <AddForm onAdd={handleAdd} />
+      <button onClick={() => setOpen(open ? false : true)}>
+        {open ? "ซ่อนฟอร์ม" : "เปิดฟอร์ม"}
+      </button>
+      {open && <AddForm onAdd={handleAdd} />}
       {message && <p role="alert">{message}</p>}
       <p>มีอุปกรณ์ {items.length} รายการ · ว่าง {availableItem}</p>
       <EquipmentList items={items} onBorrow={handleBorrow} onReturn={handleReturn} onRemove={handleRemove} />
